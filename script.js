@@ -1919,6 +1919,12 @@ function renderCurrentSectionState(mode) {
   const state = recsSectionState[currentMode] || "idle";
   const store = recsDataStore[currentMode] || { ruleBasedRecs: [], aiData: null, errorMessage: "" };
 
+  const recsReportCard = document.getElementById("recsReportCard");
+  if (recsReportCard) {
+    recsReportCard.classList.remove("ai-state-idle", "ai-state-loading", "ai-state-success", "ai-state-fallback");
+    recsReportCard.classList.add(`ai-state-${state}`);
+  }
+
   const execSummaryBody = document.getElementById("execSummaryBody");
   const aiExpandedContainer = document.getElementById("aiExpandedContainer");
   const aiRecsLoading = document.getElementById("aiRecsLoading");
@@ -2100,8 +2106,10 @@ async function triggerAIRecommendations(context) {
     return;
   }
 
-  // Check cache for this exact resume & mode
-  const resumeHash = `${mode}_${context.targetRole || ""}_${context.resumeText.length}_${context.resumeText.slice(0, 100)}`;
+  // Check cache for this exact resume, role, job description & mode
+  const jdKey = context.jobDescription ? `${context.jobDescription.length}_${context.jobDescription.slice(0, 60)}` : "nojd";
+  const roleKey = context.customRole || context.targetRole || "";
+  const resumeHash = `${mode}_${roleKey}_${jdKey}_${context.resumeText.length}_${context.resumeText.slice(0, 100)}`;
   if (recsDataStore[mode].aiData && recsDataStore[mode].resumeHash === resumeHash) {
     setRecommendationsState(mode, "success", { aiData: recsDataStore[mode].aiData });
     return;
@@ -2274,127 +2282,6 @@ function analyzeText(text, filename) {
     });
   } else {
     tagWrap.innerHTML = "<span style='font-family:var(--mono);font-size:13px;color:#888;'>No matching skills found.</span>";
-  }
-
-  // ---- Resume Content Overview: a clean, human-readable summary of ----
-  // ---- everything we were able to detect in the uploaded resume.   ----
-
-  const coPersonalEl = document.getElementById("coPersonal");
-  const personalRows = [
-    ["Name", name !== "Not found" ? name : null],
-    ["Email", emailMatch ? emailMatch[0] : null],
-    ["Phone", (phoneMatch && phoneMatch[0].replace(/\D/g, "").length >= 7) ? phoneMatch[0] : null],
-    ["Location", locationStr ? locationStr : null],
-    ["LinkedIn", linkedinMatch ? `<a href="https://${linkedinMatch[0].replace(/^https?:\/\//, '')}" target="_blank" style="color:var(--accent);font-weight:600;">${linkedinMatch[0]}</a>` : null],
-    ["GitHub", githubMatch ? `<a href="https://${githubMatch[0].replace(/^https?:\/\//, '')}" target="_blank" style="color:var(--accent);font-weight:600;">${githubMatch[0]}</a>` : null],
-  ];
-  coPersonalEl.innerHTML = personalRows.map(([label, value]) =>
-    `<div class="co-personal-row"><span class="co-k">${label}</span><span class="co-v">${value ? value : '<span class="co-empty">✕ Not found</span>'}</span></div>`
-  ).join("");
-
-  const coSkillsEl = document.getElementById("coSkills");
-  if (skills.length) {
-    const langs = skills.filter(s => s.type === "lang");
-    const tools = skills.filter(s => s.type === "tool");
-    const soft = skills.filter(s => s.type === "soft");
-
-    let html = '<div class="co-skills-grouped">';
-    if (langs.length) {
-      html += `<div class="co-skill-group"><span class="co-sg-title">Languages & Core:</span> <div class="tags">${langs.map(s => `<span class="tag lang">${s.name}</span>`).join("")}</div></div>`;
-    }
-    if (tools.length) {
-      html += `<div class="co-skill-group"><span class="co-sg-title">Frameworks & Tools:</span> <div class="tags">${tools.map(s => `<span class="tag tool">${s.name}</span>`).join("")}</div></div>`;
-    }
-    if (soft.length) {
-      html += `<div class="co-skill-group"><span class="co-sg-title">Soft Skills & Domain:</span> <div class="tags">${soft.map(s => `<span class="tag soft">${s.name}</span>`).join("")}</div></div>`;
-    }
-    html += '</div>';
-    coSkillsEl.innerHTML = html;
-  } else {
-    coSkillsEl.innerHTML = `
-        <div class="co-empty-box">
-          <div class="co-empty-msg">✕ No Skills Section Clearly Detected</div>
-          <div class="co-guidance-title">💡 What to include in this section:</div>
-          <div class="co-guidance-text">List relevant technical skills (Languages, Frameworks, Tools, Databases) and soft skills matching your target job role.</div>
-        </div>
-      `;
-  }
-
-  function renderStructuredCoSection(elId, content, guidanceMsg) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-
-    if (content && content.trim()) {
-      const rawLines = content.split("\n").map(l => l.trim()).filter(Boolean);
-      let html = '<div class="co-structured-list">';
-      rawLines.forEach(line => {
-        const isBullet = BULLET_PREFIX_RE.test(line) || line.startsWith("-") || line.startsWith("*") || line.startsWith("•");
-        const cleanLine = line.replace(BULLET_PREFIX_RE, "").replace(/^[\-*•]\s*/, "").trim();
-
-        if (isBullet) {
-          html += `<div class="co-bullet-item"><span class="co-bullet-dot">•</span><span>${escapeHtml(cleanLine)}</span></div>`;
-        } else if (cleanLine.length < 75 && (/\b(20|19)\d{2}\b/.test(cleanLine) || /^[A-Z]/.test(cleanLine) || /cgpa|percentage|score|grade|present/i.test(cleanLine))) {
-          html += `<div class="co-title-item">${escapeHtml(cleanLine)}</div>`;
-        } else {
-          html += `<div class="co-text-item">${escapeHtml(cleanLine)}</div>`;
-        }
-      });
-      html += '</div>';
-      el.innerHTML = html;
-    } else {
-      el.innerHTML = `
-          <div class="co-empty-box">
-            <div class="co-empty-msg">✕ Section Not Detected</div>
-            <div class="co-guidance-title">💡 What to include in this section:</div>
-            <div class="co-guidance-text">${guidanceMsg}</div>
-          </div>
-        `;
-    }
-  }
-
-  renderStructuredCoSection("coExperience", experience, "Include Job Title, Company Name, Employment Dates (Month Year – Present), and 3–5 bullet points starting with strong action verbs and quantified metrics (%, $, numbers).");
-  renderStructuredCoSection("coEducation", education, "Include Degree Name (e.g. B.Tech / B.S. in Computer Science), University Name, Graduation Month & Year, GPA/Percentage (optional), and Relevant Coursework.");
-  renderStructuredCoSection("coCertifications", certifications, "Include Professional Certifications (e.g., AWS Certified Developer, Web Dev Certificate), Issuing Organization (e.g. Coursera, Udemy, Google), and Date.");
-  renderStructuredCoSection("coProjects", projects, "Include 2–3 Key Projects with Title, Tech Stack Used (e.g., React, Node.js, MongoDB), Live Demo / GitHub Links, and 2–3 impact bullet points describing key features.");
-
-  const coItemSummary = document.getElementById("coItemSummary");
-  if (coItemSummary) {
-    if (summary && summary.trim()) {
-      coItemSummary.style.display = "block";
-      renderStructuredCoSection("coSummary", summary, "Include a 3-4 sentence professional summary highlighting your core expertise, career highlights, and value proposition.");
-    } else {
-      coItemSummary.style.display = "none";
-    }
-  }
-
-  const coItemAchievements = document.getElementById("coItemAchievements");
-  if (coItemAchievements) {
-    if (achievements && achievements.trim()) {
-      coItemAchievements.style.display = "block";
-      renderStructuredCoSection("coAchievements", achievements, "List competitive programming, hackathons, academic honors, or notable achievements.");
-    } else {
-      coItemAchievements.style.display = "none";
-    }
-  }
-
-  const coItemLanguages = document.getElementById("coItemLanguages");
-  if (coItemLanguages) {
-    if (languages && languages.trim()) {
-      coItemLanguages.style.display = "block";
-      renderStructuredCoSection("coLanguages", languages, "List languages you speak or write along with your proficiency level (e.g. Native, Fluent, Conversational).");
-    } else {
-      coItemLanguages.style.display = "none";
-    }
-  }
-
-  const coItemLeadership = document.getElementById("coItemLeadership");
-  if (coItemLeadership) {
-    if (leadership && leadership.trim()) {
-      coItemLeadership.style.display = "block";
-      renderStructuredCoSection("coLeadership", leadership, "Include leadership roles, student clubs, campus ambassador programs, or volunteer activities.");
-    } else {
-      coItemLeadership.style.display = "none";
-    }
   }
 
   // ---- Missing information check ----
@@ -3402,7 +3289,7 @@ async function handleFile(file) {
     historySavedForCurrentUpload = false;
     logResumeUploadActivity(file.name);
     hideLoading();
-    setStatus("Resume ready — choose how you'd like it analyzed.");
+    setStatus("");
     showAnalysisOptions();
   } catch (err) {
     console.error(err);
@@ -3522,7 +3409,7 @@ analyzePastedBtn.addEventListener("click", async () => {
     historySavedForCurrentUpload = false;
     logResumeUploadActivity("Pasted Resume Text");
     hideLoading();
-    setStatus("Resume ready — choose how you'd like it analyzed.");
+    setStatus("");
     showAnalysisOptions();
   } catch (err) {
     console.error(err);
@@ -3625,7 +3512,11 @@ function resetAnalysis() {
   const aiLoading = document.getElementById("aiRecsLoading");
   if (aiLoading) aiLoading.style.display = "none";
   const execBody = document.getElementById("execSummaryBody");
-  if (execBody) execBody.style.display = "grid";
+  if (execBody) execBody.style.display = "none";
+  const recsCard = document.getElementById("recsReportCard");
+  if (recsCard) {
+    recsCard.classList.remove("ai-state-idle", "ai-state-loading", "ai-state-success", "ai-state-fallback");
+  }
   updateAIRecsBadge("normal");
 
   resultsEl.style.display = "none";
@@ -3676,12 +3567,8 @@ if (changeTargetRoleBtn) {
 // AI Insights Toggle Switch Listener
 const aiRecsToggle = document.getElementById("aiRecsToggle");
 if (aiRecsToggle) {
-  const savedPref = localStorage.getItem("ara_ai_recs_enabled");
-  if (savedPref !== null) {
-    aiRecsToggle.checked = savedPref === "true";
-  }
+  aiRecsToggle.checked = true;
   aiRecsToggle.addEventListener("change", () => {
-    localStorage.setItem("ara_ai_recs_enabled", aiRecsToggle.checked);
     const activeMode = analysisMode || "ats";
     const ctx = (recsDataStore[activeMode] && recsDataStore[activeMode].lastContext) || lastAIAnalysisContext;
     if (aiRecsToggle.checked) {

@@ -369,7 +369,6 @@
   <div id="analysisOptions">
     <div class="analysis-options-head">
       <h2>Choose Your Analysis</h2>
-      <p>We've read your resume — pick how you'd like it analyzed.</p>
     </div>
     <div class="analysis-options-grid">
       <div class="analysis-option-card" id="atsOptionCard">
@@ -456,55 +455,6 @@
       </div>
     </div>
 
-    <!-- Resume Content Overview: What We Found In Your Resume (Available in Normal Mode, hidden in ATS Check) -->
-    <div class="report-card normal-only" id="resumeOverviewCard">
-      <div class="report-card-head"><h2>📋 What We Found In Your Resume</h2></div>
-      <div class="report-card-body">
-        <div class="content-overview-grid" id="contentOverviewGrid">
-          <div class="co-item" id="coItemPersonal">
-            <div class="co-item-head"><span class="co-icon">🧑</span><h3>Personal Information</h3></div>
-            <div class="co-item-body" id="coPersonal"></div>
-          </div>
-          <div class="co-item" id="coItemSummary" style="display:none;">
-            <div class="co-item-head"><span class="co-icon">📝</span><h3>Professional Summary</h3></div>
-            <div class="co-item-body" id="coSummary"></div>
-          </div>
-          <div class="co-item" id="coItemSkills">
-            <div class="co-item-head"><span class="co-icon">🛠️</span><h3>Skills</h3></div>
-            <div class="co-item-body" id="coSkills"></div>
-          </div>
-          <div class="co-item" id="coItemExperience">
-            <div class="co-item-head"><span class="co-icon">💼</span><h3>Experience &amp; Internships</h3></div>
-            <div class="co-item-body" id="coExperience"></div>
-          </div>
-          <div class="co-item" id="coItemEducation">
-            <div class="co-item-head"><span class="co-icon">🎓</span><h3>Education &amp; Academics</h3></div>
-            <div class="co-item-body" id="coEducation"></div>
-          </div>
-          <div class="co-item" id="coItemProjects">
-            <div class="co-item-head"><span class="co-icon">🚀</span><h3>Projects</h3></div>
-            <div class="co-item-body" id="coProjects"></div>
-          </div>
-          <div class="co-item" id="coItemCertifications">
-            <div class="co-item-head"><span class="co-icon">📜</span><h3>Certificates &amp; Credentials</h3></div>
-            <div class="co-item-body" id="coCertifications"></div>
-          </div>
-          <div class="co-item" id="coItemAchievements" style="display:none;">
-            <div class="co-item-head"><span class="co-icon">🏆</span><h3>Achievements &amp; Awards</h3></div>
-            <div class="co-item-body" id="coAchievements"></div>
-          </div>
-          <div class="co-item" id="coItemLanguages" style="display:none;">
-            <div class="co-item-head"><span class="co-icon">🌐</span><h3>Languages</h3></div>
-            <div class="co-item-body" id="coLanguages"></div>
-          </div>
-          <div class="co-item" id="coItemLeadership" style="display:none;">
-            <div class="co-item-head"><span class="co-icon">🤝</span><h3>Leadership &amp; Activities</h3></div>
-            <div class="co-item-body" id="coLeadership"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Errors & Issues Found (Normal Mode) -->
     <div class="report-card normal-only">
       <div class="report-card-head"><h2>🚩 Errors &amp; Issues Found</h2></div>
@@ -518,7 +468,7 @@
       <div class="report-card-head">
         <h2 id="execSummaryHeading">Executive Summary</h2>
         <div class="recs-head-actions">
-          <span class="ai-mode-badge fallback-active" id="aiRecsBadge">⚡ Rule-Based</span>
+          <span class="ai-mode-badge fallback-active" id="aiRecsBadge" style="display: none;">⚡ Rule-Based</span>
           <label class="ai-toggle-switch" title="Toggle AI-Powered Recommendations (Free AI Model)">
             <input type="checkbox" id="aiRecsToggle" checked>
             <span class="ai-toggle-slider"></span>
@@ -540,11 +490,11 @@
       <div id="aiSummaryBanner" class="ai-summary-banner" style="display: none;">
         <div class="ai-summary-header">
           <span class="ai-summary-pill" id="aiSummaryPill">✨ AI Assessment</span>
-          <span class="ai-summary-model" id="aiSummaryModel">Free AI Model</span>
+          <span class="ai-summary-model" id="aiSummaryModel" style="display: none;">Free AI Model</span>
         </div>
         <p class="ai-summary-text" id="aiSummaryText"></p>
       </div>
-      <div class="exec-summary-body" id="execSummaryBody">
+      <div class="exec-summary-body" id="execSummaryBody" style="display: none;">
         <div>
           <div class="exec-col-title issues" id="execColTitleIssues">Top Issues to Fix</div>
           <ul class="exec-list issues" id="execIssuesList"></ul>
